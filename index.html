@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XCM Store - Official Digital Marketplace</title>
+    <meta name="description" content="Official digital marketplace by XCM Network for gaming accounts, Discord products, and professional digital services." />
+    <link rel="icon" type="image/png" href="Fiery_Crystalline_XCM_Logo_c4bba4c4.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Firebase SDK (For Real Google Account Picker Sign-In) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['Outfit', 'sans-serif'],
+              sans: ['Plus Jakarta Sans', 'sans-serif'],
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body 
+      {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #070709;
+        color: #f5f5f5;
+      }
+      h1, h2, h3, h4, .font-display { font-family: 'Outfit', sans-serif; }
+      .xcm-gradient-btn {
+        background: linear-gradient(90deg, #f59e0b 0%, #f97316 55%, #ef4444 100%);
+        box-shadow: 0 0 28px -4px rgba(249, 115, 22, 0.55);
+      }
+      .xcm-gradient-btn:hover {
+        filter: brightness(1.08);
+        box-shadow: 0 0 36px -2px rgba(249, 115, 22, 0.72);
+      }
+      .xcm-logo-text {
+        background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #dc2626 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero-glow {
+        background: radial-gradient(60% 60% at 42% 45%, rgba(194, 65, 12, 0.22) 0%, rgba(124, 45, 18, 0.08) 45%, rgba(7, 7, 9, 0) 100%);
+      }
+      .glass-header {
+        background: rgba(7, 7, 9, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .showcase-bg {
+        background:
+          radial-gradient(circle at 70% 25%, rgba(245, 158, 11, 0.25), transparent 50%),
+          radial-gradient(circle at 20% 70%, rgba(239, 68, 68, 0.18), transparent 55%),
+          linear-gradient(145deg, #121216 0%, #09090b 100%);
+      }
+      @keyframes pageFade {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .page-fade { animation: pageFade 0.22s ease-out; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #070709; }
+      ::-webkit-scrollbar-thumb { background: #26262a; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-orange-500/30 selection:text-amber-200">
+
+    <!-- ==================== FULL-SCREEN LOGIN / REGISTER GATE ==================== -->
+    <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+
+      <div class="relative z-10 w-full max-w-md bg-[#0e0e12]/95 backdrop-blur-xl border border-white/10 rounded-3xl p-7 sm:p-8 shadow-2xl page-fade">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center gap-2.5 mb-3">
+            <img src="Fiery_Crystalline_XCM_Logo_c4bba4c4.png" alt="XCM" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/images/Fiery_Crystalline_XCM_Logo_c4bba4c4.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline';}" class="h-10 w-auto object-contain drop-shadow-[0_0_12px_rgba(249,115,22,0.5)]" />
+            <span style="display:none" class="font-display font-black text-3xl tracking-tighter xcm-logo-text">XCM</span>
+            <span class="font-display font-bold text-sm tracking-[0.22em] text-amber-400">STORE</span>
+          </div>
+          <h1 id="gate-title" class="font-display text-2xl font-bold text-white">Sign In to Enter Store</h1>
+          <p class="text-xs text-neutral-400 mt-1">Official Digital Marketplace by XCM Network</p>
+        </div>
+
+        <div id="auth-gate-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN STORE WRAPPER ==================== -->
+    <div id="store-shell" class="hidden min-h-screen flex-col">
+      <!-- NAVBAR -->
+      <header class="sticky top-0 z-40 glass-header border-b border-white/[0.06]">
+        <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <button onclick="navigate('home')" class="flex items-center gap-2.5 shrink-0 group">
+            <img src="Fiery_Crystalline_XCM_Logo_c4bba4c4.png" alt="XCM" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/images/Fiery_Crystalline_XCM_Logo_c4bba4c4.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline';}" class="h-8 w-auto object-contain drop-shadow-[0_0_10px_rgba(249,115,22,0.45)] group-hover:scale-105 transition" />
+            <span style="display:none" class="font-display font-black text-2xl tracking-tighter xcm-logo-text drop-shadow">XCM</span>
+            <span class="font-display font-bold text-xs tracking-[0.22em] text-amber-400/90 mt-0.5">STORE</span>
+          </button>
+
+          <nav class="hidden lg:flex items-center gap-7 text-[13px] font-medium text-neutral-300">
+            <button onclick="openCatalog('Gaming Accounts')" class="hover:text-white transition">Gaming Accounts</button>
+            <button onclick="openCatalog('Discord Products')" class="hover:text-white transition">Discord Products</button>
+            <button onclick="openCatalog('Digital Services')" class="hover:text-white transition">Digital Services</button>
+            <button onclick="openCatalog('All')" class="hover:text-white transition">Marketplace</button>
+            <button onclick="navigate('support')" class="hover:text-white transition">Support</button>
+          </nav>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <button id="nav-admin-btn" onclick="navigate('admin')" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Admin Panel</span>
+            </button>
+            <button onclick="openCatalog('All', '', true)" title="Search" class="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition">
+              <i data-lucide="search" class="w-[18px] h-[18px]"></i>
+            </button>
+            <button onclick="navigate('wishlist')" title="Wishlist" class="relative p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition">
+              <i data-lucide="heart" class="w-[18px] h-[18px]"></i>
+              <span id="wish-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+            </button>
+            <button onclick="navigate('track')" title="Track Orders" class="p-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition">
+              <i data-lucide="bell" class="w-[18px] h-[18px]"></i>
+            </button>
+            <button onclick="toggleCart(true)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#141418] hover:bg-[#1c1c22] border border-white/10 text-xs font-bold text-white transition">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
+              <span id="cart-count">0</span>
+            </button>
+            <button id="profile-btn" onclick="openProfileModal()" class="px-4 py-2 rounded-lg xcm-gradient-btn text-white text-xs font-bold tracking-wide transition">
+              Account
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Nav -->
+        <div class="lg:hidden border-t border-white/[0.05] px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-semibold text-neutral-400">
+          <button onclick="navigate('home')" class="hover:text-amber-400 shrink-0">Home</button>
+          <button onclick="openCatalog('Gaming Accounts')" class="hover:text-amber-400 shrink-0">Gaming Accounts</button>
+          <button onclick="openCatalog('Discord Products')" class="hover:text-amber-400 shrink-0">Discord Products</button>
+          <button onclick="openCatalog('Digital Services')" class="hover:text-amber-400 shrink-0">Digital Services</button>
+          <button onclick="openCatalog('All')" class="hover:text-amber-400 shrink-0">Marketplace</button>
+          <button onclick="navigate('track')" class="hover:text-amber-400 shrink-0">Track Order</button>
+          <button onclick="navigate('support')" class="hover:text-amber-400 shrink-0">Support</button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC PAGE VIEWPORT -->
+      <main id="page-root" class="flex-1"></main>
+
+      <!-- FOOTER -->
+      <footer class="border-t border-white/[0.06] bg-[#09090c] py-8 mt-auto">
+        <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+          <div class="flex items-center gap-2">
+            <img src="Fiery_Crystalline_XCM_Logo_c4bba4c4.png" alt="XCM" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/images/Fiery_Crystalline_XCM_Logo_c4bba4c4.png';}else{this.style.display='none';}" class="h-5 w-auto object-contain" />
+            <span class="font-bold text-amber-400 tracking-widest text-[11px]">STORE</span>
+            <span>•</span>
+            <span>Visa • Mastercard • LankaQR • Bank Transfer • eZ Cash • Koko</span>
+          </div>
+          <div class="flex items-center gap-5">
+            <button onclick="navigate('track')" class="hover:text-amber-400 transition">Track Order</button>
+            <button onclick="navigate('support')" class="hover:text-amber-400 transition">Support</button>
+            <button id="footer-admin-btn" onclick="navigate('admin')" class="hidden text-amber-400 font-bold hover:text-amber-300 transition">Admin Panel</button>
+            <span>© <span id="year"></span> XCM Network</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ==================== CART DRAWER ==================== -->
+    <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#0b0b0e] border-l border-white/10 z-50 translate-x-full transition-transform duration-300 flex flex-col">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-400"></i> Your Cart
+        </h3>
+        <button onclick="toggleCart(false)" class="p-2 rounded-lg hover:bg-white/5 text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-5 border-t border-white/10 bg-[#111115] space-y-4">
+        <div class="flex gap-2">
+          <input id="coupon-input" type="text" placeholder="Promo code (try XCM10)" class="flex-1 px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-xs text-white uppercase focus:outline-none focus:border-amber-500" />
+          <button onclick="applyCoupon()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white">Apply</button>
+        </div>
+        <div id="coupon-msg" class="text-xs hidden"></div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-neutral-400"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+          <div id="cart-discount-row" class="flex justify-between text-emerald-400 hidden"><span>Discount</span><span id="cart-discount">-$0.00</span></div>
+          <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-white/10"><span>Total</span><span id="cart-total" class="text-amber-400">$0.00</span></div>
+        </div>
+        <button id="checkout-btn" onclick="toggleCart(false); navigate('checkout');" class="w-full py-3 rounded-xl xcm-gradient-btn disabled:opacity-40 text-white font-bold text-sm transition">Proceed to Checkout</button>
+      </div>
+    </aside>
+
+    <!-- ==================== PROFILE / SIGN OUT MODAL ==================== -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-[#0e0e12] border border-white/10 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-white/10">
+          <h3 class="font-display text-lg font-bold text-white">Account Profile</h3>
+          <button onclick="closeProfileModal()" class="p-1.5 rounded-lg hover:bg-white/5 text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="profile-modal-body" class="mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-3 rounded-xl bg-[#141418] border border-amber-500/40 text-xs font-semibold text-white shadow-xl flex items-center gap-2"></div>
+
+    <script>
+      // =======================================================================
+      // 1. FIREBASE CONFIG (Paste your values from firebase-applet-config.json)
+      // =======================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "PASTE_YOUR_FIREBASE_API_KEY_HERE",
+        authDomain: "eloquent-mantis-j6lcq.firebaseapp.com",
+        projectId: "eloquent-mantis-j6lcq",
+        appId: "PASTE_YOUR_FIREBASE_APP_ID_HERE"
+      };
+
+      let firebaseAuth = null;
+      const isFirebaseReady =
+        FIREBASE_CONFIG.apiKey &&
+        !FIREBASE_CONFIG.apiKey.includes("PASTE_YOUR") &&
+        window.location.protocol !== "file:";
+
+      if (isFirebaseReady && window.firebase) {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          firebaseAuth = firebase.auth();
+        } catch (err) {
+          console.warn("Firebase init skipped:", err);
+        }
+      }
+
+      // =======================================================================
+      // 2. STRICT ADMIN ACCESS CONFIG
+      // =======================================================================
+      const ADMIN_EMAIL = "irshathmo123@gmail.com";
+      const ADMIN_EMAILS = [
+        "irshathmo123@gmail.com",
+        "dilnathsathnidu750@gmail.com",
+      ];
+
+      function isAdmin() {
+        return !!(currentUser && currentUser.email && ADMIN_EMAILS.includes(currentUser.email.trim().toLowerCase()));
+      }
+
+      // =======================================================================
+      // 3. DEFAULT STORE & SRI LANKAN PAYMENT SETTINGS
+      // =======================================================================
+      const DEFAULT_SETTINGS = {
+        heroTitle: "Verified Gaming Accounts, Discord Infrastructure & Digital Services",
+        heroSubtitle: "Direct fulfillment with Visa/Mastercard, LankaQR, Bank Escrow, eZ Cash, FriMi, Koko & 24/7 Discord ticket delivery.",
+        showcaseTitle: "Full-Access Migrated Account Suite",
+        showcasePrice: 34.99,
+        showcaseOriginalPrice: 49.99,
+        showcaseImage: "assets/images/hero_marketplace_gaming_1794043365368.jpg",
+        lkrRate: 300,
+        cardPaymentLink: "",
+        bankName: "Commercial Bank / HNB / Sampath Bank",
+        accountHolder: "XCM Network Digital Services",
+        accountNumber: "8001-2345-6789",
+        branch: "Colombo Main Branch",
+        lankaQrImage: "",
+        ezCashNumber: "077-1234567",
+        mCashNumber: "071-1234567",
+        frimiNumber: "077-1234567",
+        kokoMerchantNote: "Pay in 3 interest-free monthly installments via Koko / Mintpay.",
+        discordInviteUrl: "https://discord.gg/",
+        supportEmail: "support@xcmnetwork.com",
+        instructions: "Enter your 8-digit Order Code in the payment reference, upload your receipt slip, and open a Discord ticket."
+      };
+
+      const CATEGORIES = [
+        { name: "Gaming Accounts", icon: "gamepad-2", count: "24+ Verified", desc: "Minecraft VIP, GTA V $2.5B, Valorant & Steam" },
+        { name: "Discord Products", icon: "zap", count: "18+ Instant", desc: "Nitro 1-Year, Server Boosts & Aged Accounts" },
+        { name: "Digital Services", icon: "server", count: "12+ Custom", desc: "Discord Server Builds, Minecraft Setups & Web Dev" },
+        { name: "Marketplace", icon: "store", count: "Escrow Safe", desc: "Verified third-party seller listings & keys" }
+      ];
+
+      const DEFAULT_PRODUCTS = [
+        {
+          id: "prod-mc-suite",
+          name: "Full-Access Migrated Account Suite (Minecraft VIP)",
+          category: "Gaming Accounts",
+          originalPrice: 49.99,
+          price: 34.99,
+          stock: 12,
+          rating: 4.9,
+          warranty: "30-Day Replacement Warranty",
+          delivery: "Instant / 15 Mins via Discord",
+          image: "assets/images/product_minecraft_account_1794043365430.jpg",
+          icon: "gamepad-2",
+          description: "Full-access migrated Minecraft Java & Bedrock account with Hypixel VIP rank, cape ready, and full email/password ownership."
+        },
+        {
+          id: "prod-gtav-mod",
+          name: "GTA V Premium Account ($2.5B + Max Stats)",
+          category: "Gaming Accounts",
+          originalPrice: 39.99,
+          price: 24.99,
+          stock: 8,
+          rating: 4.8,
+          warranty: "14-Day Account Security Warranty",
+          delivery: "15 - 30 Mins via Discord",
+          image: "assets/images/product_gta_v_account_1794043367273.jpg",
+          icon: "car",
+          description: "PC Rockstar / Epic account with GTA V Online, $2.5B in-game cash, unlocked bunkers, and FiveM RP ready."
+        },
+        {
+          id: "prod-nitro-yr",
+          name: "Discord Nitro Boost (1-Year Subscription)",
+          category: "Discord Products",
+          originalPrice: 99.99,
+          price: 54.99,
+          stock: 25,
+          rating: 5.0,
+          warranty: "Full 12-Month Coverage",
+          delivery: "5 - 15 Mins via Discord",
+          image: "assets/images/product_discord_nitro_1794043366446.jpg",
+          icon: "zap",
+          description: "Official Discord Nitro 1-Year activation with 2 Server Boosts, 4K streaming, and 500MB uploads."
+        },
+        {
+          id: "prod-discord-build",
+          name: "Custom Discord Server Build & Bot Setup",
+          category: "Digital Services",
+          originalPrice: 45.00,
+          price: 29.00,
+          stock: 6,
+          rating: 4.9,
+          warranty: "7-Day Post-Delivery Support",
+          delivery: "24 - 48 Hours",
+          image: "assets/images/product_server_setup_service_1794043367242.jpg",
+          icon: "server",
+          description: "Complete Discord community infrastructure with ticket systems, auto-moderation, verification, custom embeds, and role hierarchy."
+        },
+        {
+          id: "prod-mc-server",
+          name: "Minecraft Modded / Paper Server Setup",
+          category: "Digital Services",
+          originalPrice: 60.00,
+          price: 39.99,
+          stock: 4,
+          rating: 4.9,
+          warranty: "14-Day Optimization Support",
+          delivery: "2 - 4 Days",
+          image: "assets/images/product_server_setup_service_1794043367242.jpg",
+          icon: "cpu",
+          description: "Full Paper/Purpur or Forge modded RPG server setup with Pterodactyl tuning, LuckPerms, economy, and lag optimization."
+        },
+        {
+          id: "prod-boost-14",
+          name: "14x Discord Server Boosts (Level 3)",
+          category: "Discord Products",
+          originalPrice: 24.99,
+          price: 14.99,
+          stock: 20,
+          rating: 4.9,
+          warranty: "30-Day Refill Warranty",
+          delivery: "10 - 20 Mins",
+          image: "assets/images/product_discord_nitro_1794043366446.jpg",
+          icon: "rocket",
+          description: "Instant Level 3 perks for your Discord server including Vanity URL, 384kbps audio, and animated server banner."
+        }
+      ];
+
+      const DEFAULT_COUPONS = [
+        { code: "XCM10", percent: 10 },
+        { code: "WELCOME15", percent: 15 }
+      ];
+
+      // Persistent State
+      let products = JSON.parse(localStorage.getItem("xcm_v4_products")) || DEFAULT_PRODUCTS;
+      let settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem("xcm_v4_settings")) || {}) };
+      let coupons = JSON.parse(localStorage.getItem("xcm_v4_coupons")) || DEFAULT_COUPONS;
+      let orders = JSON.parse(localStorage.getItem("xcm_v4_orders")) || [];
+      let cart = JSON.parse(localStorage.getItem("xcm_v4_cart")) || [];
+      let wishlist = JSON.parse(localStorage.getItem("xcm_v4_wish")) || [];
+      let accounts = JSON.parse(localStorage.getItem("xcm_v4_accounts")) || [];
+      let currentUser = JSON.parse(localStorage.getItem("xcm_v4_user")) || null;
+
+      let currentPage = "home";
+      let currentParam = null;
+      let activeCategory = "All";
+      let searchQuery = "";
+      let sortBy = "default";
+      let activeCoupon = null;
+      let adminTab = "products";
+      let editingProductId = null;
+      let authMode = "signin";
+      let selectedPayMethod = "card";
+
+      function save() {
+        localStorage.setItem("xcm_v4_products", JSON.stringify(products));
+        localStorage.setItem("xcm_v4_settings", JSON.stringify(settings));
+        localStorage.setItem("xcm_v4_coupons", JSON.stringify(coupons));
+        localStorage.setItem("xcm_v4_orders", JSON.stringify(orders));
+        localStorage.setItem("xcm_v4_cart", JSON.stringify(cart));
+        localStorage.setItem("xcm_v4_wish", JSON.stringify(wishlist));
+        localStorage.setItem("xcm_v4_accounts", JSON.stringify(accounts));
+        localStorage.setItem("xcm_v4_user", JSON.stringify(currentUser));
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i><span>${msg}</span>`;
+        el.classList.remove("hidden");
+        lucide.createIcons();
+        clearTimeout(window._t);
+        window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      function toLKR(usd) {
+        return Math.round(Number(usd) * Number(settings.lkrRate || 300)).toLocaleString();
+      }
+
+      // =======================================================================
+      // FULL-SCREEN AUTH GATE (Real Firebase Google Popup + Fallbacks)
+      // =======================================================================
+      function checkAuthGate() {
+        const gate = document.getElementById("auth-gate");
+        const shell = document.getElementById("store-shell");
+
+        if (!currentUser) {
+          gate.classList.remove("hidden");
+          gate.classList.add("flex");
+          shell.classList.add("hidden");
+          shell.classList.remove("flex");
+          renderAuthGate();
+        } else {
+          gate.classList.add("hidden");
+          gate.classList.remove("flex");
+          shell.classList.remove("hidden");
+          shell.classList.add("flex");
+          navigate("home");
+        }
+      }
+
+      function renderAuthGate() {
+        const title = document.getElementById("gate-title");
+        const body = document.getElementById("auth-gate-body");
+        title.textContent = authMode === "signin" ? "Sign In to Enter Store" : "Create XCM Account";
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#070709] border border-white/10 mb-5 text-xs font-bold">
+            <button type="button" onclick="authMode='signin'; renderAuthGate()" class="py-2.5 rounded-lg transition ${authMode === 'signin' ? 'xcm-gradient-btn text-white' : 'text-neutral-400 hover:text-white'}">Sign In</button>
+            <button type="button" onclick="authMode='register'; renderAuthGate()" class="py-2.5 rounded-lg transition ${authMode === 'register' ? 'xcm-gradient-btn text-white' : 'text-neutral-400 hover:text-white'}">Register</button>
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            <button type="button" onclick="googleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-200 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2.5 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <button type="button" onclick="socialLogin('Facebook')" class="w-full py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-xs flex items-center justify-center gap-2.5 transition">
+              <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+              <span>Continue with Facebook</span>
+            </button>
+
+            <button type="button" onclick="socialLogin('Discord')" class="w-full py-2.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold text-xs flex items-center justify-center gap-2.5 transition">
+              <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+              </svg>
+              <span>Continue with Discord</span>
+            </button>
+          </div>
+
+          <div class="relative flex items-center justify-center my-4">
+            <div class="border-t border-white/10 w-full"></div>
+            <span class="bg-[#0e0e12] px-3 text-[11px] text-neutral-500 uppercase tracking-wider shrink-0">or with email</span>
+            <div class="border-t border-white/10 w-full"></div>
+          </div>
+
+          <form onsubmit="handleEmailAuth(event)" class="space-y-3 text-xs">
+            ${authMode === "register" ? `
+              <div><label class="text-neutral-400">Full Name</label><input id="au-name" required placeholder="e.g. Mohomad Irshad" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#141418] border border-white/10 text-white focus:outline-none focus:border-orange-500" /></div>
+            ` : ''}
+            <div><label class="text-neutral-400">Email Address</label><input id="au-email" type="email" required placeholder="you@example.com" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#141418] border border-white/10 text-white focus:outline-none focus:border-orange-500" /></div>
+            <div><label class="text-neutral-400">Password</label><input id="au-pass" type="password" required minlength="4" placeholder="••••••••" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#141418] border border-white/10 text-white focus:outline-none focus:border-orange-500" /></div>
+            ${authMode === "register" ? `
+              <div><label class="text-neutral-400">Discord Username (Optional)</label><input id="au-discord" placeholder="e.g. mr.prince" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#141418] border border-white/10 text-white focus:outline-none focus:border-orange-500" /></div>
+            ` : ''}
+            <div id="auth-err" class="hidden text-rose-400 text-xs"></div>
+            <button type="submit" class="w-full py-3 rounded-xl xcm-gradient-btn text-white font-bold text-sm mt-2">
+              ${authMode === "signin" ? "Sign In & Enter Store" : "Create Account & Enter Store"}
+            </button>
+          </form>
+        `;
+      }
+
+      // Real Firebase Google Account Picker
+      async function googleSignIn() {
+        if (firebaseAuth) {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            const result = await firebaseAuth.signInWithPopup(provider);
+            const u = result.user;
+            currentUser = {
+              name: u.displayName || u.email.split("@")[0],
+              email: (u.email || "").toLowerCase(),
+              discord: "",
+              photo: u.photoURL || "",
+              provider: "Google"
+            };
+            save();
+            checkAuthGate();
+            toast(isAdmin() ? "Signed in with Google — Admin unlocked!" : `Welcome, ${currentUser.name}!`);
+            return;
+          } catch (err) {
+            alert("Google Sign-In Error: " + (err.message || err));
+            return;
+          }
+        }
+        // Fallback when opened locally via file:// or before pasting Firebase API key
+        socialLogin("Google");
+      }
+
+      function socialLogin(provider) {
+        const email = prompt(`Continue with ${provider} — Enter your ${provider} email address:`, "");
+        if (!email || !email.includes("@")) return;
+        const cleanEmail = email.trim().toLowerCase();
+        const defaultName = cleanEmail.split("@")[0];
+        currentUser = {
+          name: defaultName.charAt(0).toUpperCase() + defaultName.slice(1),
+          email: cleanEmail,
+          discord: provider === "Discord" ? defaultName : "",
+          provider
+        };
+        save();
+        checkAuthGate();
+        toast(isAdmin() ? `Signed in via ${provider} — Admin unlocked!` : `Welcome to XCM Store!`);
+      }
+
+      function handleEmailAuth(e) {
+        e.preventDefault();
+        const email = document.getElementById("au-email").value.trim().toLowerCase();
+        const pass = document.getElementById("au-pass").value;
+        const err = document.getElementById("auth-err");
+
+        if (authMode === "register") {
+          const name = document.getElementById("au-name").value.trim();
+          const discord = document.getElementById("au-discord").value.trim();
+          if (accounts.find(a => a.email === email)) {
+            err.textContent = "This email is already registered. Please Sign In.";
+            err.classList.remove("hidden");
+            return;
+          }
+          accounts.push({ name, email, pass, discord, provider: "Email" });
+          currentUser = { name, email, discord, provider: "Email" };
+          save();
+          checkAuthGate();
+          toast(isAdmin() ? "Account registered — Admin unlocked!" : `Welcome, ${name}!`);
+        } else {
+          const found = accounts.find(a => a.email === email);
+          if (found && found.pass !== pass) {
+            err.textContent = "Incorrect password. Please try again.";
+            err.classList.remove("hidden");
+            return;
+          }
+          currentUser = found
+            ? { name: found.name, email: found.email, discord: found.discord, provider: "Email" }
+            : { name: email.split("@")[0], email, discord: "", provider: "Email" };
+          save();
+          checkAuthGate();
+          toast(isAdmin() ? "Admin access unlocked!" : `Welcome back, ${currentUser.name}!`);
+        }
+      }
+
+      function openProfileModal() {
+        const body = document.getElementById("profile-modal-body");
+        body.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="p-4 rounded-xl bg-[#141418] border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <strong class="text-white text-sm">${currentUser.name}</strong>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold text-[10px]">${currentUser.provider || 'Email'}</span>
+              </div>
+              <div class="text-neutral-400">${currentUser.email}</div>
+              ${currentUser.discord ? `<div class="text-indigo-400">Discord: ${currentUser.discord}</div>` : ''}
+              ${isAdmin() ? `<div class="text-emerald-400 font-bold pt-1">✓ Store Owner / Admin Access</div>` : ''}
+            </div>
+            <div class="flex gap-2">
+              ${isAdmin() ? `<button onclick="closeProfileModal(); navigate('admin')" class="flex-1 py-2.5 rounded-xl xcm-gradient-btn text-white font-bold">Admin Panel</button>` : ''}
+              <button onclick="signOut()" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold">Sign Out</button>
+            </div>
+          </div>
+        `;
+        const m = document.getElementById("profile-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+
+      function closeProfileModal() {
+        const m = document.getElementById("profile-modal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+
+      async function signOut() {
+        if (firebaseAuth) {
+          try { await firebaseAuth.signOut(); } catch {}
+        }
+        currentUser = null;
+        save();
+        closeProfileModal();
+        toast("Signed out");
+        checkAuthGate();
+      }
+
+      // =======================================================================
+      // REUSABLE PRODUCT CARD
+      // =======================================================================
+      function productCardHTML(p) {
+        const wished = wishlist.includes(p.id);
+        return `
+          <div class="rounded-2xl bg-[#101014] border border-white/[0.08] hover:border-orange-500/40 overflow-hidden flex flex-col transition group">
+            <div class="relative h-44 bg-gradient-to-br from-[#1a1612] via-[#111115] to-[#09090b] border-b border-white/[0.06] overflow-hidden cursor-pointer" onclick="navigate('product', '${p.id}')">
+              <img src="${p.image || ''}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500" />
+              <div style="display:none" class="w-full h-full items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-black/60 border border-white/10 flex items-center justify-center text-amber-400">
+                  <i data-lucide="${p.icon || 'package'}" class="w-7 h-7"></i>
+                </div>
+              </div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur border border-white/10 text-[11px] font-semibold text-neutral-200">${p.category}</span>
+              <button onclick="event.stopPropagation(); toggleWish('${p.id}')" class="absolute top-3 right-3 p-2 rounded-lg bg-black/70 backdrop-blur border border-white/10 ${wished ? 'text-rose-500' : 'text-neutral-400 hover:text-white'}">
+                <i data-lucide="heart" class="w-4 h-4 ${wished ? 'fill-rose-500' : ''}"></i>
+              </button>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between text-[11px] text-neutral-400 mb-1.5">
+                <span class="${p.stock > 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">● ${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</span>
+                <span class="text-amber-400 font-semibold">★ ${Number(p.rating || 5).toFixed(1)}</span>
+              </div>
+              <h3 onclick="navigate('product', '${p.id}')" class="font-display font-bold text-base text-white group-hover:text-amber-300 cursor-pointer transition">${p.name}</h3>
+              <p class="text-xs text-neutral-400 mt-1.5 line-clamp-2 flex-1">${p.description}</p>
+              <div class="mt-4 pt-4 border-t border-white/[0.06] flex items-center justify-between">
+                <div>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="font-mono font-bold text-lg text-emerald-400">$${Number(p.price).toFixed(2)}</span>
+                    ${Number(p.originalPrice) > Number(p.price) ? `<span class="font-mono text-xs text-neutral-500 line-through">$${Number(p.originalPrice).toFixed(2)}</span>` : ''}
+                  </div>
+                  <div class="text-[10px] text-neutral-500 font-mono">≈ LKR ${toLKR(p.price)}</div>
+                </div>
+                <button onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl xcm-gradient-btn disabled:opacity-40 text-white text-xs font-bold transition">Add to Cart</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // PAGES
+      // =======================================================================
+      function renderHomePage() {
+        return `
+          <div class="page-fade">
+            <section class="relative overflow-hidden border-b border-white/[0.05]">
+              <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+              <div class="relative max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                  <div class="lg:col-span-7">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#131316] border border-white/10 text-xs mb-7">
+                      <img src="Fiery_Crystalline_XCM_Logo_c4bba4c4.png" alt="XCM" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/images/Fiery_Crystalline_XCM_Logo_c4bba4c4.png';}else{this.style.display='none';}" class="h-4 w-auto object-contain" />
+                      <span class="font-bold text-orange-400 tracking-wide text-[11px]">XCM NETWORK</span>
+                      <span class="text-neutral-600">•</span>
+                      <span class="text-neutral-400 text-[11px]">Official Digital Marketplace</span>
+                    </div>
+                    <h1 class="font-display text-4xl sm:text-5xl xl:text-[56px] font-extrabold tracking-tight text-white leading-[1.08]">
+                      ${settings.heroTitle}
+                    </h1>
+                    <p class="mt-5 text-[15px] sm:text-base text-neutral-400 max-w-xl leading-relaxed">
+                      ${settings.heroSubtitle}
+                    </p>
+                    <form onsubmit="event.preventDefault(); openCatalog('All', document.getElementById('hero-search').value)" class="mt-8 flex flex-col sm:flex-row gap-3 max-w-xl">
+                      <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-neutral-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input id="hero-search" type="text" placeholder="Search Minecraft capes, GTA V, Nitro, bots, web dev."
+                          class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-[#111114] border border-white/10 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-orange-500/60 transition" />
+                      </div>
+                      <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl xcm-gradient-btn text-white font-bold text-sm transition shrink-0">
+                        <span>Explore Store</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                      </button>
+                    </form>
+                    <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-500">
+                      <span>Trending:</span>
+                      <button onclick="openCatalog('All', 'Minecraft')" class="text-neutral-300 hover:text-amber-400 transition">Minecraft VIP</button>
+                      <button onclick="openCatalog('All', 'Nitro')" class="text-neutral-300 hover:text-amber-400 transition">Nitro 1-Year</button>
+                      <button onclick="openCatalog('All', 'GTA V')" class="text-neutral-300 hover:text-amber-400 transition">GTA V $2.5B</button>
+                      <button onclick="openCatalog('All', 'Discord Server')" class="text-neutral-300 hover:text-amber-400 transition">Discord Server Build</button>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-5">
+                    <div class="relative rounded-2xl border border-white/10 showcase-bg overflow-hidden min-h-[340px] sm:min-h-[380px] flex flex-col justify-between p-5 shadow-2xl">
+                      <img src="${settings.showcaseImage}" alt="XCM Store Showcase" onerror="this.style.display='none';" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+                      <div class="relative z-10 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-md bg-black/60 backdrop-blur border border-white/10 text-[11px] font-semibold text-amber-400">XCM Verified Stock</span>
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-400">● Sri Lanka Payments Ready</span>
+                      </div>
+                      <div class="relative z-10 mt-auto rounded-xl bg-[#0b0b0e]/90 backdrop-blur-md border border-white/10 p-4 sm:p-5">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                          <span class="font-semibold text-amber-400">Featured Gaming Asset</span>
+                          <span class="text-neutral-400">Instant Delivery Ready</span>
+                        </div>
+                        <div class="font-display font-bold text-base sm:text-lg text-white">${settings.showcaseTitle}</div>
+                        <div class="mt-3 flex items-center justify-between">
+                          <div class="flex items-baseline gap-2.5">
+                            <span class="font-mono font-bold text-base text-emerald-400">$${Number(settings.showcasePrice).toFixed(2)}</span>
+                            <span class="font-mono text-xs text-neutral-500 line-through">$${Number(settings.showcaseOriginalPrice).toFixed(2)}</span>
+                          </div>
+                          <button onclick="openCatalog('Gaming Accounts')" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition">
+                            <span>View Accounts</span><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
+              <div class="flex items-end justify-between gap-4 mb-7">
+                <div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Browse by Category</h2>
+                  <p class="text-xs sm:text-sm text-neutral-400 mt-1">Select a specialized digital sector to view subcategories and verified stock</p>
+                </div>
+                <button onclick="openCatalog('All')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-amber-400 hover:text-amber-300 shrink-0">
+                  <span>All Products</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${CATEGORIES.map(c => `
+                  <button onclick="openCatalog('${c.name}')" class="text-left p-5 rounded-2xl bg-[#101014] hover:bg-[#15151b] border border-white/[0.07] hover:border-orange-500/40 transition group">
+                    <div class="flex items-center justify-between mb-3">
+                      <div class="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition">
+                        <i data-lucide="${c.icon}" class="w-5 h-5"></i>
+                      </div>
+                      <span class="text-[11px] font-semibold text-neutral-400">${c.count}</span>
+                    </div>
+                    <div class="font-display font-bold text-base text-white group-hover:text-amber-300 transition">${c.name}</div>
+                    <div class="text-xs text-neutral-400 mt-1">${c.desc}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </section>
+
+            <section class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+              <div class="flex items-end justify-between gap-4 mb-7">
+                <div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Featured Products &amp; Services</h2>
+                  <p class="text-xs sm:text-sm text-neutral-400 mt-1">Top-selling gaming accounts and digital assets with verified warranty coverage</p>
+                </div>
+                <button onclick="openCatalog('All')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-amber-400 hover:text-amber-300 shrink-0">
+                  <span>View Full Inventory</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${products.slice(0, 3).map(productCardHTML).join("")}
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // =======================================================================
+      // CATALOG PAGE (Search + Sort: Low to High, High to Low, Top Rated)
+      // =======================================================================
+      function renderCatalogPage() {
+        const q = searchQuery.toLowerCase();
+        let list = products.filter(p => {
+          const catOk = activeCategory === "All" || activeCategory === "Marketplace" || p.category === activeCategory;
+          const qOk = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        // Apply Price / Rating Sort Filter
+        if (sortBy === "low-high") list.sort((a, b) => Number(a.price) - Number(b.price));
+        else if (sortBy === "high-low") list.sort((a, b) => Number(b.price) - Number(a.price));
+        else if (sortBy === "rating") list.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0));
+
+        return `
+          <section class="page-fade max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+              <div>
+                <button onclick="navigate('home')" class="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-amber-400 mb-3"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Home</button>
+                <h1 class="font-display text-3xl font-bold text-white">${activeCategory === 'All' ? 'Marketplace Inventory' : activeCategory}</h1>
+                <p class="text-sm text-neutral-400 mt-1">Showing ${list.length} verified digital item(s)</p>
+              </div>
+
+              <!-- Search + Sort Filter Bar -->
+              <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                <div class="relative w-full sm:w-72">
+                  <i data-lucide="search" class="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="cat-search" type="text" value="${searchQuery}" placeholder="Search products..."
+                    oninput="searchQuery = this.value; navigate('catalog', null, true)"
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/10 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-orange-500" />
+                </div>
+                <div class="relative w-full sm:w-52">
+                  <i data-lucide="arrow-up-down" class="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <select id="cat-sort" onchange="sortBy = this.value; navigate('catalog')"
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#111114] border border-white/10 text-sm text-white focus:outline-none focus:border-orange-500 cursor-pointer">
+                    <option value="default" ${sortBy === 'default' ? 'selected' : ''}>Sort: Featured</option>
+                    <option value="low-high" ${sortBy === 'low-high' ? 'selected' : ''}>Price: Low to High</option>
+                    <option value="high-low" ${sortBy === 'high-low' ? 'selected' : ''}>Price: High to Low</option>
+                    <option value="rating" ${sortBy === 'rating' ? 'selected' : ''}>Top Rated</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-8">
+              ${["All", "Gaming Accounts", "Discord Products", "Digital Services"].map(cat => `
+                <button onclick="openCatalog('${cat}', searchQuery)" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                  activeCategory === cat ? 'xcm-gradient-btn text-white border-transparent' : 'bg-[#111115] text-neutral-300 border-white/10 hover:border-white/20'
+                }">${cat === 'All' ? 'All Products' : cat}</button>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${list.length ? list.map(productCardHTML).join("") : '<div class="col-span-full text-center py-16 text-neutral-500">No products found.</div>'}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderProductPage(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return `<div class="max-w-3xl mx-auto p-16 text-center text-neutral-400">Product not found.</div>`;
+        return `
+          <section class="page-fade max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <button onclick="openCatalog('${p.category}')" class="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-amber-400 mb-6"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to ${p.category}</button>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <div class="rounded-2xl bg-gradient-to-br from-[#1a1612] via-[#111115] to-[#09090b] border border-white/10 overflow-hidden min-h-[320px] flex items-center justify-center">
+                <img src="${p.image || ''}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" />
+                <div style="display:none" class="w-full h-full items-center justify-center p-10">
+                  <div class="w-24 h-24 rounded-3xl bg-black/60 border border-white/10 flex items-center justify-center text-amber-400"><i data-lucide="${p.icon || 'package'}" class="w-12 h-12"></i></div>
+                </div>
+              </div>
+              <div class="space-y-5">
+                <span class="px-3 py-1 rounded-md bg-orange-500/15 text-amber-400 text-xs font-bold">${p.category}</span>
+                <h1 class="font-display text-3xl font-extrabold text-white">${p.name}</h1>
+                <div>
+                  <div class="flex items-baseline gap-3">
+                    <span class="font-mono text-3xl font-bold text-emerald-400">$${Number(p.price).toFixed(2)}</span>
+                    ${Number(p.originalPrice) > Number(p.price) ? `<span class="font-mono text-base text-neutral-500 line-through">$${Number(p.originalPrice).toFixed(2)}</span>` : ''}
+                  </div>
+                  <div class="text-xs text-neutral-400 font-mono mt-1">≈ LKR ${toLKR(p.price)} • or 3× LKR ${toLKR(p.price / 3)} with Koko</div>
+                </div>
+                <p class="text-sm text-neutral-300 leading-relaxed">${p.description}</p>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-xl bg-[#111115] border border-white/10"><span class="text-neutral-500 block">Warranty</span><strong class="text-white">${p.warranty}</strong></div>
+                  <div class="p-3.5 rounded-xl bg-[#111115] border border-white/10"><span class="text-neutral-500 block">Delivery</span><strong class="text-white">${p.delivery}</strong></div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                  <button onclick="addToCart('${p.id}')" class="flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition">Add to Cart</button>
+                  <button onclick="addToCart('${p.id}'); navigate('checkout');" class="flex-1 py-3.5 rounded-xl xcm-gradient-btn text-white font-bold text-sm transition">Buy Now</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // =======================================================================
+      // CHECKOUT PAGE (Dialog Pay Business Card Link + Sri Lankan Methods)
+      // =======================================================================
+      function renderCheckoutPage() {
+        if (!cart.length) {
+          return `<div class="page-fade max-w-xl mx-auto px-4 py-20 text-center"><h1 class="font-display text-2xl font-bold text-white">Your Cart is Empty</h1><button onclick="openCatalog('All')" class="mt-5 px-6 py-3 rounded-xl xcm-gradient-btn text-white font-bold text-sm">Explore Store</button></div>`;
+        }
+        const { subtotal, discount, total } = getTotals();
+
+        const methods = [
+          { id: "card", label: "Visa / Mastercard", sub: "Dialog Pay Business (3D Secure OTP)", icon: "credit-card" },
+          { id: "bank", label: "Bank Transfer", sub: "ComBank / HNB / Sampath / BOC", icon: "landmark" },
+          { id: "lankaqr", label: "LankaQR", sub: "Q+ / Solo / SmartPay / Genie", icon: "qr-code" },
+          { id: "wallet", label: "eZ Cash / mCash / FriMi", sub: "Sri Lanka Mobile Wallets", icon: "smartphone" },
+          { id: "koko", label: "Koko / Mintpay", sub: `3 × LKR ${toLKR(total / 3)} (0% Interest)`, icon: "calendar-clock" }
+        ];
+
+        let payDetailsUI = "";
+        if (selectedPayMethod === "card") {
+          payDetailsUI = `
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-200 space-y-1.5">
+              <div class="font-bold flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Official Visa / Mastercard (Bank OTP)</div>
+              <p class="text-neutral-300">After confirming your order, click <strong>"Pay via Dialog Pay"</strong> on the next screen to complete your payment with your bank's official 3D Secure OTP.</p>
+            </div>
+          `;
+        } else if (selectedPayMethod === "bank") {
+          payDetailsUI = `
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200 space-y-1">
+              <div class="font-bold">Manual Bank Escrow Transfer</div>
+              <p class="text-neutral-300">Bank: <strong>${settings.bankName}</strong> • Acc: <strong class="font-mono">${settings.accountNumber}</strong>. You will receive your 8-digit code and slip upload box on the next screen.</p>
+            </div>
+          `;
+        } else if (selectedPayMethod === "lankaqr") {
+          payDetailsUI = `
+            <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-200 space-y-1">
+              <div class="font-bold">LankaQR Instant Scan &amp; Pay</div>
+              <p class="text-neutral-300">Scan our official LankaQR code on the confirmation page using ComBank Q+, HNB Solo, FriMi, BOC SmartPay, or Genie and upload the screenshot.</p>
+            </div>
+          `;
+        } else if (selectedPayMethod === "wallet") {
+          payDetailsUI = `
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-200 space-y-1.5">
+              <div class="font-bold">Sri Lanka Mobile Wallets</div>
+              <div class="text-neutral-300">Dialog eZ Cash: <strong class="font-mono text-white">${settings.ezCashNumber}</strong></div>
+              <div class="text-neutral-300">Mobitel mCash: <strong class="font-mono text-white">${settings.mCashNumber}</strong></div>
+              <div class="text-neutral-300">FriMi / Genie: <strong class="font-mono text-white">${settings.frimiNumber}</strong></div>
+            </div>
+          `;
+        } else if (selectedPayMethod === "koko") {
+          payDetailsUI = `
+            <div class="p-4 rounded-xl bg-pink-500/10 border border-pink-500/25 text-pink-200 space-y-1">
+              <div class="font-bold">Koko / Mintpay — Buy Now, Pay Later</div>
+              <p class="text-neutral-300">${settings.kokoMerchantNote} First installment due today: <strong class="font-mono text-white">LKR ${toLKR(total / 3)}</strong>.</p>
+            </div>
+          `;
+        }
+
+        return `
+          <section class="page-fade max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <h1 class="font-display text-3xl font-bold text-white mb-8">Secure Checkout</h1>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <form onsubmit="submitOrder(event)" class="lg:col-span-8 p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-6 text-xs">
+                <div class="space-y-3">
+                  <h2 class="font-display text-lg font-bold text-white">1. Customer &amp; Delivery Details</h2>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="text-neutral-400">Full Name</label><input id="co-name" required value="${currentUser?.name || ''}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-sm text-white" /></div>
+                    <div><label class="text-neutral-400">Email Address</label><input id="co-email" type="email" required value="${currentUser?.email || ''}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-sm text-white" /></div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="text-neutral-400">Discord Username</label><input id="co-discord" required value="${currentUser?.discord || ''}" placeholder="e.g. mr.prince" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-sm text-white" /></div>
+                    <div><label class="text-neutral-400">Mobile / WhatsApp (SL)</label><input id="co-phone" required placeholder="077 123 4567" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-sm text-white" /></div>
+                  </div>
+                </div>
+
+                <div class="space-y-3 pt-4 border-t border-white/10">
+                  <h2 class="font-display text-lg font-bold text-white">2. Select Payment Method (Sri Lanka)</h2>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${methods.map(m => `
+                      <button type="button" onclick="selectedPayMethod='${m.id}'; navigate('checkout')" class="text-left p-3.5 rounded-xl border transition flex items-center gap-3 ${
+                        selectedPayMethod === m.id
+                          ? 'bg-orange-500/15 border-orange-500 text-white'
+                          : 'bg-[#070709] border-white/10 text-neutral-300 hover:border-white/25'
+                      }">
+                        <div class="w-9 h-9 rounded-lg ${selectedPayMethod === m.id ? 'bg-orange-500 text-white' : 'bg-white/5 text-amber-400'} flex items-center justify-center shrink-0">
+                          <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-bold text-xs truncate">${m.label}</div>
+                          <div class="text-[10px] text-neutral-400 truncate">${m.sub}</div>
+                        </div>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                ${payDetailsUI}
+
+                <button type="submit" class="w-full py-3.5 rounded-xl xcm-gradient-btn text-white font-bold text-sm">
+                  Confirm Order &amp; Continue ($${total.toFixed(2)} / LKR ${toLKR(total)})
+                </button>
+              </form>
+
+              <div class="lg:col-span-4 p-6 rounded-2xl bg-[#101014] border border-white/10 h-fit space-y-4 text-xs">
+                <h2 class="font-display text-lg font-bold text-white">Order Summary</h2>
+                <div class="space-y-2.5">
+                  ${cart.map(i => `<div class="flex justify-between gap-2 text-neutral-300"><span>${i.name} ×${i.qty}</span><strong class="font-mono text-white">$${(i.price * i.qty).toFixed(2)}</strong></div>`).join("")}
+                </div>
+                <div class="border-t border-white/10 pt-3 space-y-1.5 text-sm">
+                  <div class="flex justify-between text-neutral-400"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+                  ${discount > 0 ? `<div class="flex justify-between text-emerald-400"><span>Discount</span><span>-$${discount.toFixed(2)}</span></div>` : ''}
+                  <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-white/10"><span>Total (USD)</span><span class="font-mono text-emerald-400">$${total.toFixed(2)}</span></div>
+                  <div class="flex justify-between text-amber-400 font-mono text-xs font-bold"><span>Total (LKR)</span><span>LKR ${toLKR(total)}</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // =======================================================================
+      // ORDER CONFIRMATION PAGE
+      // =======================================================================
+      function renderConfirmPage(code) {
+        const o = orders.find(x => x.code === code);
+        if (!o) return `<div class="max-w-xl mx-auto p-16 text-center text-neutral-400">Order not found.</div>`;
+
+        let payInstructionBlock = "";
+        if (o.paymentMethod === "Visa / Mastercard") {
+          payInstructionBlock = `
+            <div class="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3 text-xs">
+              <h2 class="font-display text-lg font-bold text-emerald-400">Visa / Mastercard — Dialog Pay Business</h2>
+              <p class="text-neutral-300">Amount Due: <strong class="text-white font-mono">LKR ${toLKR(o.total)} ($${o.total.toFixed(2)})</strong>. Complete your card payment with Bank 3D Secure OTP using the button below, then upload the receipt or share code <strong>#${o.code}</strong> on Discord.</p>
+              ${settings.cardPaymentLink
+                ? `<a href="${settings.cardPaymentLink}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl xcm-gradient-btn text-white font-bold text-sm">Pay Now via Dialog Pay (OTP) <i data-lucide="external-link" class="w-4 h-4"></i></a>`
+                : `<div class="p-3 rounded-xl bg-black/40 text-amber-300">Admin: Add your Dialog Pay Business Payment Link in Admin Panel → Site &amp; SL Payments.</div>`
+              }
+            </div>
+          `;
+        } else if (o.paymentMethod === "LankaQR") {
+          payInstructionBlock = `
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 text-xs text-center">
+              <h2 class="font-display text-lg font-bold text-white">Scan LankaQR to Pay LKR ${toLKR(o.total)}</h2>
+              ${settings.lankaQrImage
+                ? `<img src="${settings.lankaQrImage}" alt="LankaQR" class="w-48 h-48 mx-auto rounded-xl border border-white/10 object-contain bg-white p-2" />`
+                : `<div class="w-44 h-44 mx-auto rounded-2xl bg-white text-neutral-900 flex flex-col items-center justify-center p-4"><i data-lucide="qr-code" class="w-20 h-20"></i><span class="font-bold text-[11px] mt-1">LANKA QR</span></div>`
+              }
+              <p class="text-neutral-400">Scan using ComBank Q+, HNB Solo, FriMi, BOC SmartPay, or Genie, then upload the receipt below.</p>
+            </div>
+          `;
+        } else if (o.paymentMethod === "eZ Cash / mCash / FriMi") {
+          payInstructionBlock = `
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-2 text-xs">
+              <h2 class="font-display text-lg font-bold text-white mb-2">Mobile Wallet Transfer Details</h2>
+              <div class="flex justify-between"><span class="text-neutral-400">Dialog eZ Cash:</span><strong class="font-mono text-amber-400">${settings.ezCashNumber}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">Mobitel mCash:</span><strong class="font-mono text-amber-400">${settings.mCashNumber}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">FriMi / Genie:</span><strong class="font-mono text-amber-400">${settings.frimiNumber}</strong></div>
+              <div class="flex justify-between pt-2 border-t border-white/10"><span class="text-neutral-400">Amount:</span><strong class="font-mono text-emerald-400">LKR ${toLKR(o.total)}</strong></div>
+            </div>
+          `;
+        } else if (o.paymentMethod === "Koko / Mintpay") {
+          payInstructionBlock = `
+            <div class="p-6 rounded-2xl bg-pink-500/10 border border-pink-500/30 space-y-2 text-xs">
+              <h2 class="font-display text-lg font-bold text-pink-300">Koko / Mintpay — 3 Installments</h2>
+              <p class="text-neutral-300">1st Installment: <strong class="font-mono text-white">LKR ${toLKR(o.total / 3)}</strong> (3 monthly payments). Open a Discord ticket with code <strong>#${o.code}</strong> to receive your Koko/Mintpay checkout link.</p>
+            </div>
+          `;
+        } else {
+          payInstructionBlock = `
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-2 text-xs">
+              <h2 class="font-display text-lg font-bold text-white mb-3">Manual Bank Escrow Details</h2>
+              <div class="flex justify-between"><span class="text-neutral-400">Bank:</span><strong class="text-white">${settings.bankName}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">Account Holder:</span><strong class="text-white">${settings.accountHolder}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">Account Number:</span><strong class="text-amber-400 font-mono">${settings.accountNumber}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">Branch:</span><strong class="text-white">${settings.branch}</strong></div>
+              <div class="flex justify-between"><span class="text-neutral-400">Amount:</span><strong class="text-emerald-400 font-mono text-sm">$${o.total.toFixed(2)} (LKR ${toLKR(o.total)})</strong></div>
+              <p class="text-neutral-400 pt-2">${settings.instructions}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <section class="page-fade max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+            <div class="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center">
+              <div class="text-xs font-bold uppercase tracking-widest text-amber-300">8-Digit Verification Code • ${o.paymentMethod}</div>
+              <div class="font-mono text-4xl font-extrabold tracking-[0.2em] text-white mt-2">${o.code}</div>
+              <button onclick="navigator.clipboard.writeText('${o.code}'); toast('Code copied!')" class="mt-3 px-4 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">Copy Code</button>
+            </div>
+
+            ${payInstructionBlock}
+
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 text-xs">
+              <div class="font-display font-bold text-base text-white">Upload Payment Receipt / Screenshot</div>
+              <input type="file" accept="image/*,.pdf" onchange="attachSlip('${o.code}', this.files[0])" class="text-neutral-400" />
+              <div>Status: <strong class="text-emerald-400">${o.status}</strong></div>
+            </div>
+
+            <div class="flex gap-3">
+              <a href="${settings.discordInviteUrl}" target="_blank" class="flex-1 text-center py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">Open Discord Ticket</a>
+              <button onclick="navigate('track', '${o.code}')" class="flex-1 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm">Track Order</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderTrackPage(prefill) {
+        const code = prefill || "";
+        const o = code ? orders.find(x => x.code === code) : null;
+        return `
+          <section class="page-fade max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+            <div>
+              <h1 class="font-display text-3xl font-bold text-white">Track Your Order</h1>
+              <p class="text-sm text-neutral-400 mt-1">Enter your 8-digit verification code to check live escrow status.</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-4">
+              <form onsubmit="event.preventDefault(); navigate('track', document.getElementById('trk-code').value.trim())" class="flex gap-3">
+                <input id="trk-code" value="${code}" maxlength="8" placeholder="8-digit code..." class="flex-1 px-4 py-3 rounded-xl bg-[#070709] border border-white/10 font-mono text-white" />
+                <button type="submit" class="px-6 py-3 rounded-xl xcm-gradient-btn text-white font-bold text-sm">Check</button>
+              </form>
+              ${orders.length ? `<div class="flex flex-wrap gap-2 text-xs text-neutral-400"><span>Recent:</span>${orders.slice(0, 5).map(x => `<button onclick="navigate('track', '${x.code}')" class="px-2.5 py-1 rounded bg-[#070709] border border-white/10 font-mono text-amber-400">#${x.code}</button>`).join("")}</div>` : ''}
+              ${code && !o ? `<div class="p-4 rounded-xl bg-rose-500/10 text-rose-300 text-sm">Order #${code} not found.</div>` : ''}
+              ${o ? `
+                <div class="p-5 rounded-xl bg-[#070709] border border-white/10 space-y-2 text-xs">
+                  <div class="flex justify-between items-center"><span class="font-mono text-lg font-bold text-amber-400">#${o.code}</span><span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">${o.status}</span></div>
+                  <div class="text-neutral-300">Payment Method: <strong class="text-white">${o.paymentMethod || 'Bank Transfer'}</strong></div>
+                  <div class="text-neutral-300">Customer: ${o.name} (${o.discord})</div>
+                  <div class="text-neutral-300">Items: ${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</div>
+                  <div class="text-neutral-400">Total: <strong class="text-white">$${o.total.toFixed(2)} (LKR ${toLKR(o.total)})</strong> • ${o.createdAt}</div>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderWishlistPage() {
+        const items = products.filter(p => wishlist.includes(p.id));
+        return `
+          <section class="page-fade max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <h1 class="font-display text-3xl font-bold text-white mb-6">Your Wishlist (${items.length})</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${items.length ? items.map(productCardHTML).join("") : '<div class="col-span-full text-neutral-500 text-sm">No saved items yet.</div>'}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderSupportPage() {
+        return `
+          <section class="page-fade max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+            <div>
+              <h1 class="font-display text-3xl font-bold text-white">Support &amp; Sri Lanka Payments</h1>
+              <p class="text-sm text-neutral-400 mt-1">We support Visa/Mastercard (Dialog Pay), Bank Transfer, LankaQR, eZ Cash, mCash, FriMi, and Koko.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div class="p-5 rounded-2xl bg-[#101014] border border-white/10"><div class="text-amber-400 font-display font-bold text-lg mb-2">1. Select Payment</div><p class="text-xs text-neutral-400">Choose Card, Bank Transfer, LankaQR, Mobile Wallet, or Koko at checkout.</p></div>
+              <div class="p-5 rounded-2xl bg-[#101014] border border-white/10"><div class="text-amber-400 font-display font-bold text-lg mb-2">2. Verify Code</div><p class="text-xs text-neutral-400">Save your unique 8-digit order verification code and upload your receipt.</p></div>
+              <div class="p-5 rounded-2xl bg-[#101014] border border-white/10"><div class="text-amber-400 font-display font-bold text-lg mb-2">3. Discord Delivery</div><p class="text-xs text-neutral-400">Open a ticket on our Discord with your code for fast verified delivery.</p></div>
+            </div>
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div><div class="font-display font-bold text-lg text-white">Need Direct Assistance?</div><div class="text-xs text-neutral-400 mt-1">Email: <span class="text-amber-400">${settings.supportEmail}</span></div></div>
+              <a href="${settings.discordInviteUrl}" target="_blank" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Join XCM Discord</a>
+            </div>
+          </section>
+        `;
+      }
+
+      // =======================================================================
+      // FULL ADMIN PANEL (STRICTLY RESTRICTED TO irshathmo123@gmail.com)
+      // =======================================================================
+      function renderAdminPage() {
+        if (!isAdmin()) {
+          return `
+            <section class="page-fade max-w-xl mx-auto px-4 py-24 text-center space-y-4">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400"><i data-lucide="lock" class="w-8 h-8"></i></div>
+              <h1 class="font-display text-2xl font-bold text-white">Admin Access Restricted</h1>
+              <button onclick="navigate('home')" class="px-6 py-2.5 rounded-xl bg-white/10 text-white text-xs font-bold">Back to Home</button>
+            </section>
+          `;
+        }
+
+        const editing = editingProductId ? products.find(p => p.id === editingProductId) : null;
+        const totalRevenue = orders.filter(o => o.status === "Completed" || o.status === "Payment Verified").reduce((s, o) => s + Number(o.total), 0);
+
+        let tabBody = "";
+        if (adminTab === "products") {
+          tabBody = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form onsubmit="saveProductForm(event)" class="lg:col-span-5 p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 text-xs h-fit">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-display font-bold text-base text-amber-400">${editing ? 'Edit Item' : '+ Add New Item'}</h2>
+                  ${editing ? `<button type="button" onclick="editingProductId=null; navigate('admin')" class="text-neutral-400 hover:text-white underline">Cancel Edit</button>` : ''}
+                </div>
+                <div><label class="text-neutral-400">Item Name</label><input id="pf-name" required value="${editing ? editing.name : ''}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-neutral-400">Category</label>
+                    <select id="pf-cat" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white">
+                      ${["Gaming Accounts", "Discord Products", "Digital Services"].map(c => `<option ${editing && editing.category === c ? 'selected' : ''}>${c}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div><label class="text-neutral-400">Stock Qty</label><input id="pf-stock" type="number" required value="${editing ? editing.stock : 10}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-neutral-400">Sale Price ($)</label><input id="pf-price" type="number" step="0.01" required value="${editing ? editing.price : 19.99}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                  <div><label class="text-neutral-400">Original Price ($)</label><input id="pf-orig" type="number" step="0.01" required value="${editing ? editing.originalPrice : 29.99}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-neutral-400">Warranty</label><input id="pf-war" value="${editing ? editing.warranty : '30-Day Replacement Warranty'}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                  <div><label class="text-neutral-400">Delivery Time</label><input id="pf-del" value="${editing ? editing.delivery : '15 Mins via Discord'}" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                </div>
+                <div><label class="text-neutral-400">Image Path or URL</label><input id="pf-img" value="${editing ? editing.image : ''}" placeholder="assets/images/my-item.jpg" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                <div><label class="text-neutral-400">Description</label><textarea id="pf-desc" required rows="3" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white">${editing ? editing.description : ''}</textarea></div>
+                <button type="submit" class="w-full py-2.5 rounded-xl xcm-gradient-btn text-white font-bold">${editing ? 'Save Changes' : 'Add Item to Store'}</button>
+              </form>
+
+              <div class="lg:col-span-7 p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 text-xs">
+                <h2 class="font-display font-bold text-base text-white">All Store Items (${products.length})</h2>
+                <div class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
+                  ${products.map(p => `
+                    <div class="p-3.5 rounded-xl bg-[#070709] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="font-bold text-white text-sm">${p.name}</div>
+                        <div class="text-neutral-400 mt-0.5">${p.category} • <span class="text-emerald-400 font-mono">$${Number(p.price).toFixed(2)}</span> • Stock: ${p.stock}</div>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <button onclick="editingProductId='${p.id}'; navigate('admin')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 font-bold">Edit</button>
+                        <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold">Delete</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (adminTab === "orders") {
+          tabBody = `
+            <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 text-xs">
+              <h2 class="font-display font-bold text-base text-white">Customer Orders (${orders.length})</h2>
+              ${orders.length ? orders.map(o => `
+                <div class="p-4 rounded-xl bg-[#070709] border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-mono font-bold text-amber-400 text-sm">#${o.code} — $${Number(o.total).toFixed(2)} (${o.paymentMethod || 'Bank'})</div>
+                    <div class="text-neutral-300 mt-0.5">${o.name} (${o.email}) • Discord: ${o.discord} • ${o.phone || ''}</div>
+                    <div class="text-neutral-500 mt-0.5">${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')} • ${o.createdAt}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateOrderStatus('${o.code}', this.value)" class="px-3 py-1.5 rounded-lg bg-[#141418] border border-white/15 text-white">
+                      ${["Pending Payment", "Slip Uploaded", "Payment Verified", "Processing", "Completed", "Rejected"].map(st => `<option ${o.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+                    </select>
+                    <button onclick="deleteOrder('${o.code}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join("") : '<div class="text-neutral-500 py-8 text-center">No orders placed yet.</div>'}
+            </div>
+          `;
+        } else if (adminTab === "settings") {
+          tabBody = `
+            <form onsubmit="saveAllSettings(event)" class="p-6 rounded-2xl bg-[#101014] border border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="sm:col-span-2 font-display font-bold text-base text-amber-400">Home Hero &amp; Currency</div>
+              <div class="sm:col-span-2"><label class="text-neutral-400">Hero Headline</label><input id="st-htitle" value="${settings.heroTitle}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div class="sm:col-span-2"><label class="text-neutral-400">Hero Subtitle</label><input id="st-hsub" value="${settings.heroSubtitle}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">USD to LKR Rate</label><input id="st-lkr" type="number" value="${settings.lkrRate}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Showcase Title</label><input id="st-sctitle" value="${settings.showcaseTitle}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+
+              <div class="sm:col-span-2 font-display font-bold text-base text-amber-400 pt-4 border-t border-white/10">Sri Lanka Payment Details (Dialog Pay / Bank / LankaQR / Wallets)</div>
+              <div class="sm:col-span-2"><label class="text-emerald-400 font-bold">Dialog Pay Business Card Payment Link (Visa / Mastercard OTP)</label><input id="st-cardlink" value="${settings.cardPaymentLink || ''}" placeholder="https://pay.dialog.lk/..." class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-emerald-500/30 text-white" /></div>
+              <div><label class="text-neutral-400">Bank Name</label><input id="st-bank" value="${settings.bankName}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Account Holder</label><input id="st-holder" value="${settings.accountHolder}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Account Number</label><input id="st-acc" value="${settings.accountNumber}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Branch</label><input id="st-branch" value="${settings.branch}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Dialog eZ Cash Number</label><input id="st-ez" value="${settings.ezCashNumber}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Mobitel mCash Number</label><input id="st-mc" value="${settings.mCashNumber}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">FriMi / Genie Number</label><input id="st-frimi" value="${settings.frimiNumber}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">LankaQR Image URL</label><input id="st-qr" value="${settings.lankaQrImage}" placeholder="assets/images/lankaqr.png" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Discord Invite URL</label><input id="st-disc" value="${settings.discordInviteUrl}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <div><label class="text-neutral-400">Support Email</label><input id="st-email" value="${settings.supportEmail}" class="mt-1 w-full px-3.5 py-2.5 rounded-xl bg-[#070709] border border-white/10 text-white" /></div>
+              <button type="submit" class="sm:col-span-2 py-3 rounded-xl xcm-gradient-btn text-white font-bold text-sm">Save All Settings</button>
+            </form>
+          `;
+        } else if (adminTab === "coupons") {
+          tabBody = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+              <form onsubmit="addCoupon(event)" class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-3 h-fit">
+                <h2 class="font-display font-bold text-base text-amber-400">+ Create Promo Code</h2>
+                <div><label class="text-neutral-400">Coupon Code</label><input id="cp-code" required placeholder="e.g. XCM20" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white uppercase" /></div>
+                <div><label class="text-neutral-400">Discount Percentage (%)</label><input id="cp-pct" type="number" min="1" max="90" required value="10" class="mt-1 w-full px-3 py-2 rounded-lg bg-[#070709] border border-white/10 text-white" /></div>
+                <button type="submit" class="w-full py-2.5 rounded-xl xcm-gradient-btn text-white font-bold">Add Coupon</button>
+              </form>
+              <div class="p-6 rounded-2xl bg-[#101014] border border-white/10 space-y-2.5">
+                <h2 class="font-display font-bold text-base text-white">Active Promo Codes (${coupons.length})</h2>
+                ${coupons.map(c => `
+                  <div class="p-3 rounded-xl bg-[#070709] border border-white/10 flex items-center justify-between">
+                    <div><strong class="font-mono text-amber-400">${c.code}</strong> — <span class="text-emerald-400">${c.percent}% OFF</span></div>
+                    <button onclick="deleteCoupon('${c.code}')" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-300 font-bold">Remove</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <section class="page-fade max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 mb-1"><i data-lucide="shield-check" class="w-4 h-4"></i> Verified Owner: ${ADMIN_EMAIL}</div>
+                <h1 class="font-display text-3xl font-bold text-white">XCM Store Full Control Panel</h1>
+              </div>
+              <button onclick="resetAllStoreData()" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold">Reset to Defaults</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-2xl bg-[#101014] border border-white/10"><div class="text-xs text-neutral-500">Total Items</div><div class="font-display text-2xl font-extrabold text-amber-400 mt-1">${products.length}</div></div>
+              <div class="p-4 rounded-2xl bg-[#101014] border border-white/10"><div class="text-xs text-neutral-500">Total Orders</div><div class="font-display text-2xl font-extrabold text-white mt-1">${orders.length}</div></div>
+              <div class="p-4 rounded-2xl bg-[#101014] border border-white/10"><div class="text-xs text-neutral-500">Verified Revenue</div><div class="font-display text-2xl font-extrabold text-emerald-400 mt-1">$${totalRevenue.toFixed(2)}</div></div>
+              <div class="p-4 rounded-2xl bg-[#101014] border border-white/10"><div class="text-xs text-neutral-500">Active Coupons</div><div class="font-display text-2xl font-extrabold text-indigo-400 mt-1">${coupons.length}</div></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+              ${[
+                { id: "products", label: "Items / Products" },
+                { id: "orders", label: "Orders" },
+                { id: "settings", label: "Site & SL Payments" },
+                { id: "coupons", label: "Promo Codes" }
+              ].map(t => `
+                <button onclick="adminTab='${t.id}'; editingProductId=null; navigate('admin')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                  adminTab === t.id ? 'xcm-gradient-btn text-white' : 'bg-[#101014] text-neutral-300 border border-white/10 hover:text-white'
+                }">${t.label}</button>
+              `).join("")}
+            </div>
+
+            ${tabBody}
+          </section>
+        `;
+      }
+
+      // =======================================================================
+      // ADMIN & CORE ACTIONS
+      // =======================================================================
+      function saveProductForm(e) {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const data = {
+          name: document.getElementById("pf-name").value.trim(),
+          category: document.getElementById("pf-cat").value,
+          stock: Number(document.getElementById("pf-stock").value),
+          price: Number(document.getElementById("pf-price").value),
+          originalPrice: Number(document.getElementById("pf-orig").value),
+          warranty: document.getElementById("pf-war").value.trim(),
+          delivery: document.getElementById("pf-del").value.trim(),
+          image: document.getElementById("pf-img").value.trim(),
+          description: document.getElementById("pf-desc").value.trim()
+        };
+        if (editingProductId) {
+          const idx = products.findIndex(p => p.id === editingProductId);
+          if (idx > -1) products[idx] = { ...products[idx], ...data };
+          editingProductId = null;
+          toast("Item updated!");
+        } else {
+          products.unshift({ id: "prod-" + Date.now(), rating: 5.0, icon: "package", ...data });
+          toast("New item added to store!");
+        }
+        save(); navigate("admin");
+      }
+
+      function deleteProduct(id) {
+        if (!isAdmin()) return;
+        products = products.filter(p => p.id !== id);
+        save(); toast("Item deleted"); navigate("admin");
+      }
+
+      function updateOrderStatus(code, st) {
+        if (!isAdmin()) return;
+        const o = orders.find(x => x.code === code);
+        if (o) { o.status = st; save(); toast(`Order #${code} -> ${st}`); navigate("admin"); }
+      }
+
+      function deleteOrder(code) {
+        if (!isAdmin()) return;
+        orders = orders.filter(x => x.code !== code);
+        save(); toast("Order removed"); navigate("admin");
+      }
+
+      function saveAllSettings(e) {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        settings.heroTitle = document.getElementById("st-htitle").value.trim();
+        settings.heroSubtitle = document.getElementById("st-hsub").value.trim();
+        settings.lkrRate = Number(document.getElementById("st-lkr").value) || 300;
+        settings.showcaseTitle = document.getElementById("st-sctitle").value.trim();
+        settings.cardPaymentLink = document.getElementById("st-cardlink").value.trim();
+        settings.bankName = document.getElementById("st-bank").value.trim();
+        settings.accountHolder = document.getElementById("st-holder").value.trim();
+        settings.accountNumber = document.getElementById("st-acc").value.trim();
+        settings.branch = document.getElementById("st-branch").value.trim();
+        settings.ezCashNumber = document.getElementById("st-ez").value.trim();
+        settings.mCashNumber = document.getElementById("st-mc").value.trim();
+        settings.frimiNumber = document.getElementById("st-frimi").value.trim();
+        settings.lankaQrImage = document.getElementById("st-qr").value.trim();
+        settings.discordInviteUrl = document.getElementById("st-disc").value.trim();
+        settings.supportEmail = document.getElementById("st-email").value.trim();
+        save(); toast("All store & Sri Lanka payment settings saved!");
+      }
+
+      function addCoupon(e) {
+        e.preventDefault();
+        if (!isAdmin()) return;
+        const code = document.getElementById("cp-code").value.trim().toUpperCase();
+        const percent = Number(document.getElementById("cp-pct").value);
+        coupons = coupons.filter(c => c.code !== code);
+        coupons.push({ code, percent });
+        save(); toast(`Coupon ${code} (${percent}% OFF) added!`); navigate("admin");
+      }
+
+      function deleteCoupon(code) {
+        if (!isAdmin()) return;
+        coupons = coupons.filter(c => c.code !== code);
+        save(); toast("Coupon removed"); navigate("admin");
+      }
+
+      function resetAllStoreData() {
+        if (!isAdmin()) return;
+        if (!confirm("Reset all products, settings, and orders back to defaults?")) return;
+        ["xcm_v4_products", "xcm_v4_settings", "xcm_v4_coupons", "xcm_v4_orders"].forEach(k => localStorage.removeItem(k));
+        location.reload();
+      }
+
+      function navigate(page, param = null, keepFocus = false) {
+        currentPage = page;
+        currentParam = param;
+        const root = document.getElementById("page-root");
+        const views = {
+          home: () => renderHomePage(),
+          catalog: () => renderCatalogPage(),
+          product: () => renderProductPage(param),
+          checkout: () => renderCheckoutPage(),
+          confirm: () => renderConfirmPage(param),
+          track: () => renderTrackPage(param),
+          wishlist: () => renderWishlistPage(),
+          support: () => renderSupportPage(),
+          admin: () => renderAdminPage()
+        };
+        root.innerHTML = (views[page] || views.home)();
+        if (!keepFocus) window.scrollTo({ top: 0, behavior: "instant" });
+        else {
+          const inp = document.getElementById("cat-search");
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        }
+        syncUI();
+        lucide.createIcons();
+      }
+
+      function openCatalog(category = "All", query = "", focusSearch = false) {
+        activeCategory = category;
+        searchQuery = query;
+        navigate("catalog");
+        if (focusSearch) {
+          const inp = document.getElementById("cat-search");
+          if (inp) inp.focus();
+        }
+      }
+
+      function toggleWish(id) {
+        wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+        save(); syncUI(); toast(wishlist.includes(id) ? "Saved to wishlist" : "Removed from wishlist");
+      }
+
+      function toggleCart(open) {
+        document.getElementById("cart-drawer").classList.toggle("translate-x-full", !open);
+        document.getElementById("cart-overlay").classList.toggle("hidden", !open);
+        if (open) renderCart();
+      }
+
+      function addToCart(id) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+        const item = cart.find(i => i.id === id);
+        if (item) item.qty += 1;
+        else cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1 });
+        save(); syncUI(); renderCart(); toast(`Added to cart: ${p.name}`);
+      }
+
+      function updateQty(id, delta) {
+        const item = cart.find(i => i.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+        save(); syncUI(); renderCart();
+      }
+
+      function getTotals() {
+        const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const cp = coupons.find(c => c.code === activeCoupon);
+        const discount = cp ? subtotal * (cp.percent / 100) : 0;
+        return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+      }
+
+      function applyCoupon() {
+        const code = (document.getElementById("coupon-input").value || "").trim().toUpperCase();
+        const cp = coupons.find(c => c.code === code);
+        const msg = document.getElementById("coupon-msg");
+        if (cp) {
+          activeCoupon = cp.code;
+          msg.textContent = `Coupon ${cp.code} applied (${cp.percent}% OFF)!`;
+          msg.className = "text-xs text-emerald-400";
+        } else {
+          activeCoupon = null;
+          msg.textContent = "Invalid promo code.";
+          msg.className = "text-xs text-rose-400";
+        }
+        msg.classList.remove("hidden");
+        renderCart();
+      }
+
+      function renderCart() {
+        const box = document.getElementById("cart-items");
+        box.innerHTML = cart.length ? cart.map(i => `
+          <div class="p-3.5 rounded-xl bg-[#121216] border border-white/10 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${i.name}</div>
+              <div class="text-xs font-mono text-emerald-400 mt-0.5">$${(i.price * i.qty).toFixed(2)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="updateQty('${i.id}', -1)" class="w-6 h-6 rounded bg-white/10 text-white text-xs font-bold">-</button>
+              <span class="text-xs font-bold w-4 text-center">${i.qty}</span>
+              <button onclick="updateQty('${i.id}', 1)" class="w-6 h-6 rounded bg-white/10 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+        `).join("") : `<div class="text-center py-16 text-neutral-500 text-sm">Your cart is empty.</div>`;
+        const { subtotal, discount, total } = getTotals();
+        document.getElementById("cart-subtotal").textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById("cart-discount").textContent = `-$${discount.toFixed(2)}`;
+        document.getElementById("cart-discount-row").classList.toggle("hidden", discount === 0);
+        document.getElementById("cart-total").textContent = `$${total.toFixed(2)}`;
+        document.getElementById("checkout-btn").disabled = !cart.length;
+      }
+
+      function submitOrder(e) {
+        e.preventDefault();
+        const { total } = getTotals();
+        const code = String(Math.floor(10000000 + Math.random() * 90000000));
+        const methodNames = {
+          card: "Visa / Mastercard",
+          bank: "Bank Transfer",
+          lankaqr: "LankaQR",
+          wallet: "eZ Cash / mCash / FriMi",
+          koko: "Koko / Mintpay"
+        };
+        orders.unshift({
+          code,
+          name: document.getElementById("co-name").value.trim(),
+          email: document.getElementById("co-email").value.trim(),
+          discord: document.getElementById("co-discord").value.trim(),
+          phone: document.getElementById("co-phone").value.trim(),
+          paymentMethod: methodNames[selectedPayMethod] || "Bank Transfer",
+          items: [...cart],
+          total,
+          status: "Pending Payment",
+          createdAt: new Date().toLocaleString()
+        });
+        cart = []; activeCoupon = null; save(); syncUI();
+        toast(`Order #${code} created!`);
+        navigate("confirm", code);
+      }
+
+      function attachSlip(code, file) {
+        if (!file) return;
+        const o = orders.find(x => x.code === code);
+        if (o) { o.status = "Slip Uploaded"; save(); toast(`Slip "${file.name}" attached!`); navigate("confirm", code); }
+      }
+
+      function syncUI() {
+        document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
+        document.getElementById("wish-dot").classList.toggle("hidden", !wishlist.length);
+        document.getElementById("profile-btn").textContent = currentUser ? currentUser.name : "Account";
+
+        const adminVisible = isAdmin();
+        const navAdmin = document.getElementById("nav-admin-btn");
+        const footAdmin = document.getElementById("footer-admin-btn");
+        navAdmin.classList.toggle("hidden", !adminVisible);
+        navAdmin.classList.toggle("inline-flex", adminVisible);
+        footAdmin.classList.toggle("hidden", !adminVisible);
+      }
+
+      document.getElementById("year").textContent = new Date().getFullYear();
+      checkAuthGate();
+    </script>
+  </body>
+</html>

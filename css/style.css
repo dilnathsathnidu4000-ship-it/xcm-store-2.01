@@ -1,0 +1,57 @@
+/* ============================================================================
+   XCM STORE - CUSTOM STYLES (Easy to Edit)
+   Change colors, fonts, or glass effects right here.
+   ============================================================================ */
+
+:root {
+  --brand-primary: #f59e0b;      /* Amber 500 */
+  --brand-primary-light: #fbbf24; /* Amber 400 */
+  --bg-main: #0a0a0a;            /* Neutral 950 */
+  --bg-card: #171717;            /* Neutral 900 */
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-main);
+  color: #f5f5f5;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Outfit', sans-serif;
+}
+
+.glass-nav {
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glow-amber {
+  box-shadow: 0 0 36px -10px rgba(245, 158, 11, 0.45);
+}
+
+.card-hover {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 12px 30px -15px rgba(245, 158, 11, 0.25);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #262626; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+/* Fade Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-fade {
+  animation: fadeIn 0.22s ease-out;
+}
